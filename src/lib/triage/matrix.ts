@@ -13,6 +13,15 @@ export type SponsorLink = (typeof sponsorLinks)[number];
 export const incidentStatuses = ["open", "acknowledged", "resolved"] as const;
 export type IncidentStatus = (typeof incidentStatuses)[number];
 
+export const dispatchChannels = ["email", "webhook"] as const;
+export type DispatchChannel = (typeof dispatchChannels)[number];
+
+export const dispatchStatuses = ["sent", "failed"] as const;
+export type DispatchStatus = (typeof dispatchStatuses)[number];
+
+export const ackSources = ["desk", "recipient"] as const;
+export type AckSource = (typeof ackSources)[number];
+
 export type TierRoute = {
   tier: Tier;
   priority: Priority;
@@ -117,6 +126,25 @@ export function isSource(value: string): value is Source {
 export function isIncidentStatus(value: string): value is IncidentStatus {
   return incidentStatuses.some((status) => status === value);
 }
+
+export function isDispatchChannel(value: string): value is DispatchChannel {
+  return dispatchChannels.some((channel) => channel === value);
+}
+
+export function isDispatchStatus(value: string): value is DispatchStatus {
+  return dispatchStatuses.some((status) => status === value);
+}
+
+export function isAckSource(value: string): value is AckSource {
+  return ackSources.some((source) => source === value);
+}
+
+export const routeSeed = tiers.map((tier) => ({
+  tier,
+  label: tierRoutes[tier].label,
+  role: tierRoutes[tier].route,
+  channel: "email" as const,
+}));
 
 export function sourceLabel(source: Source) {
   switch (source) {

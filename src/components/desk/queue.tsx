@@ -1,6 +1,8 @@
-import { setIncidentStatus } from "~/app/actions";
+import { retryDispatch, setIncidentStatus } from "~/app/actions";
 import { Button } from "~/components/ui/button";
 import type { DeskIncident } from "~/lib/desk";
+import { deliverySentence } from "~/lib/dispatch/present";
+import { formatDeskTime } from "~/lib/format-desk-time";
 import {
   contractTierLabel,
   sourceLabel,
@@ -9,17 +11,6 @@ import {
 } from "~/lib/triage/matrix";
 
 import { TierMark } from "./tier-mark";
-
-function formatDeskTime(date: Date) {
-  return `${new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-    timeZone: "UTC",
-  }).format(date)} UTC`;
-}
 
 export function Queue({ incidents }: { incidents: DeskIncident[] }) {
   return (
@@ -52,7 +43,10 @@ export function Queue({ incidents }: { incidents: DeskIncident[] }) {
                   {incident.sponsorName}
                 </span>
                 <span className="text-sm text-muted-foreground">
-                  {statusLabel(incident.status)}
+                  {incident.status === "acknowledged" &&
+                  incident.ackSource === "recipient"
+                    ? "Acknowledged by the route"
+                    : statusLabel(incident.status)}
                 </span>
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
@@ -73,6 +67,15 @@ export function Queue({ incidents }: { incidents: DeskIncident[] }) {
                 <span className="text-muted-foreground"> · </span>
                 {incident.deadline}
               </p>
+              {incident.tier === 3 ? null : (
+                <p className="mt-2 text-sm">
+                  {deliverySentence(
+                    incident.tier,
+                    incident.routeTo,
+                    incident.dispatch,
+                  )}
+                </p>
+              )}
               <details className="mt-3 text-sm">
                 <summary className="cursor-pointer text-muted-foreground">
                   Original message
@@ -123,6 +126,16 @@ export function Queue({ incidents }: { incidents: DeskIncident[] }) {
                   </Button>
                 ) : null}
               </form>
+              {incident.tier !== 3 &&
+              incident.dispatch?.status !== "sent" &&
+              (incident.dispatch?.attempt ?? 0) < 5 ? (
+                <form action={retryDispatch} className="mt-2">
+                  <input type="hidden" name="id" value={incident.id} />
+                  <Button type="submit" variant="outline" size="sm">
+                    Retry send
+                  </Button>
+                </form>
+              ) : null}
             </li>
           ))}
         </ol>

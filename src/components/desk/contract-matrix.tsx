@@ -1,10 +1,16 @@
-import type { DeskSponsor } from "~/lib/desk";
-import { tierRoutes, type Tier } from "~/lib/triage/matrix";
+import type { DeskRoute, DeskSponsor } from "~/lib/desk";
 
 import { AddSponsorForm } from "./add-sponsor-form";
+import { RouteForm } from "./route-form";
 import { TierMark } from "./tier-mark";
 
-export function ContractMatrix({ sponsors }: { sponsors: DeskSponsor[] }) {
+export function ContractMatrix({
+  sponsors,
+  routes,
+}: {
+  sponsors: DeskSponsor[];
+  routes: DeskRoute[];
+}) {
   return (
     <aside className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
       <div className="flex flex-col gap-1">
@@ -44,19 +50,16 @@ export function ContractMatrix({ sponsors }: { sponsors: DeskSponsor[] }) {
 
       <div className="rounded-3xl border border-border bg-card p-4">
         <h3 className="text-sm font-medium">Where it goes</h3>
-        <ul className="mt-2 flex flex-col gap-2 text-sm">
-          {([1, 2, 3] as Tier[]).map((tier) => {
-            const route = tierRoutes[tier];
-            return (
-              <li key={tier} className="flex flex-col">
-                <span>
-                  Tier {tier} · {route.label}
-                </span>
-                <span className="text-muted-foreground">{route.route}</span>
-              </li>
-            );
-          })}
-        </ul>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Tier 1 and tier 2 send when the incident is filed. Tier 3 stays in the
+          queue. Use an email address, or a Slack or Discord webhook URL. Leave
+          the address empty to hold the page on this desk.
+        </p>
+        <div className="mt-3 flex flex-col gap-3">
+          {routes.map((route) => (
+            <RouteForm key={route.id} route={route} />
+          ))}
+        </div>
       </div>
     </aside>
   );

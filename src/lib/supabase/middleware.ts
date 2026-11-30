@@ -42,9 +42,11 @@ export async function updateSession(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
   const isAuthRoute = pathname.startsWith("/auth");
+  const isAckRoute = pathname.startsWith("/ack/");
 
-  // Unauthenticated users trying to access protected routes -> redirect to login
-  if (!user && !isAuthRoute) {
+  // Unauthenticated users trying to access protected routes -> redirect to login.
+  // The acknowledgement link is the recipient's credential, so /ack stays public.
+  if (!user && !isAuthRoute && !isAckRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
     const redirectResponse = NextResponse.redirect(url);

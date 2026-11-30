@@ -20,7 +20,7 @@ export default async function Home() {
     redirect("/auth/login");
   }
 
-  const { sponsors, incidents } = await loadDesk(user.id);
+  const { sponsors, routes, incidents } = await loadDesk(user.id);
   const openCount = incidents.filter(
     (incident) => incident.status !== "resolved",
   ).length;
@@ -57,7 +57,7 @@ export default async function Home() {
           <IntakeForm />
           <Queue incidents={incidents} />
         </div>
-        <ContractMatrix sponsors={sponsors} />
+        <ContractMatrix sponsors={sponsors} routes={routes} />
       </div>
     </main>
   );

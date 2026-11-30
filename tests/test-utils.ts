@@ -5,7 +5,7 @@ import { db } from "~/db";
 export const TEST_USER_1 = {
   email: "hakimbouabdellah02@gmail.com",
   password: "TestPassword123!",
-  id: "6b668bc2-c7a6-4779-a1fc-3ee75783a42b",
+  id: "4b7f5176-1c5a-4c1e-b951-e52a1735186b",
 };
 
 export const TEST_USER_2 = {
@@ -30,7 +30,9 @@ export async function loginViaUI(
 
   // Should navigate to "/"
   await page.waitForURL("/", { timeout: 15000 });
-  await expect(page.getByRole("heading", { name: "Delivery Desk" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Delivery Desk" }),
+  ).toBeVisible();
 }
 
 /**
@@ -54,7 +56,10 @@ export async function cleanupSponsor(userId: string, sponsorName: string) {
 /**
  * Clean up test incidents from the database.
  */
-export async function cleanupIncidents(userId: string, rawMessageSubstring: string) {
+export async function cleanupIncidents(
+  userId: string,
+  rawMessageSubstring: string,
+) {
   await db.execute(sql`
     DELETE FROM incidents WHERE user_id = ${userId}::uuid AND raw_message ILIKE ${`%${rawMessageSubstring}%`}
   `);

@@ -11,7 +11,6 @@ import {
   sourceLabel,
   sources,
   sponsorLinkLabel,
-  tierRoutes,
   type Source,
 } from "~/lib/triage/matrix";
 
@@ -157,9 +156,7 @@ export function IntakeForm() {
             </div>
           </dl>
           <p className="mt-4 text-xs text-muted-foreground">
-            Filed as #{state.result.id}. {tierRoutes[state.result.tier].label}{" "}
-            issues go to {state.result.route}. This desk records the decision.
-            It does not page the crew yet.
+            Filed as #{state.result.id}. {state.result.deliverySentence}
           </p>
         </article>
       ) : null}

@@ -1,1 +1,1 @@
-export { incidents, sponsors } from "../../drizzle/schema";
+export { dispatches, incidents, routes, sponsors } from "../../drizzle/schema";
